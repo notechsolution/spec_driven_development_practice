@@ -16,6 +16,20 @@ async function initializeDatabase() {
     )
   `);
 
+  // 创建点赞表
+  db.run(`
+    CREATE TABLE IF NOT EXISTS likes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      product_id INTEGER NOT NULL,
+      liked_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+    )
+  `);
+
+  // 为点赞表创建索引
+  db.run('CREATE INDEX IF NOT EXISTS idx_likes_product_id ON likes(product_id)');
+  db.run('CREATE INDEX IF NOT EXISTS idx_likes_liked_at ON likes(liked_at)');
+
   // 检查是否已有数据
   const result = db.exec('SELECT COUNT(*) as count FROM products');
   const count = result[0]?.values[0]?.[0] || 0;

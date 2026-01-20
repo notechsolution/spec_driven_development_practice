@@ -7,19 +7,24 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "NODE_ENV=test node --test",
+    "test": "node --test",
     "init-db": "node src/db/init.js"
   },
-  "keywords": ["product", "list", "training"],
+  "keywords": [
+    "product",
+    "list",
+    "training"
+  ],
   "author": "",
   "license": "MIT",
   "dependencies": {
+    "cors": "^2.8.5",
     "express": "^4.18.2",
-    "sql.js": "^1.10.3",
-    "cors": "^2.8.5"
+    "sql.js": "^1.10.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "@types/node": "^25.0.8",
     "supertest": "^6.3.3"
   }
 }
-

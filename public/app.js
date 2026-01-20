@@ -1,3 +1,5 @@
+import { LikeButton } from './components/like-button.js';
+
 // API 基础 URL
 const API_BASE_URL = '/api';
 
@@ -37,9 +39,17 @@ function displayProducts(products) {
         <h2 class="product-name">${product.name}</h2>
         <p class="product-description">${product.description}</p>
         <div class="product-price">¥${product.price.toFixed(2)}</div>
+        <div class="like-button-container" data-product-id="${product.id}"></div>
       </div>
     </div>
   `).join('');
+
+  products.forEach(product => {
+    const likeContainer = container.querySelector(`[data-product-id="${product.id}"]`);
+    if (likeContainer) {
+      new LikeButton(product.id, likeContainer);
+    }
+  });
 }
 
 // 显示错误信息

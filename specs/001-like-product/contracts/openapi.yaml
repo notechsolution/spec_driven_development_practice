@@ -1,0 +1,252 @@
+openapi: 3.0.3
+info:
+  title: Product Like API
+  description: API for managing product likes in the ProductList application
+  version: 1.0.0
+  contact:
+    name: SpecDrivenPractice Team
+
+servers:
+  - url: http://localhost:3000/api
+    description: Local development server
+
+paths:
+  /products/{id}/like:
+    post:
+      summary: Like a product
+      description: Create a like record for the specified product. If the product is already liked, returns 200 with existing like data.
+      operationId: likeProduct
+      tags:
+        - Likes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Product ID
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '201':
+          description: Product liked successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Like'
+        '200':
+          description: Product already liked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Like'
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      summary: Unlike a product
+      description: Remove the like record for the specified product. Returns success even if product was not liked.
+      operationId: unlikeProduct
+      tags:
+        - Likes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Product ID
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '204':
+          description: Product unliked successfully
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /likes:
+    get:
+      summary: Get all liked products
+      description: Retrieve a list of all products that have been liked, sorted by most recently liked
+      operationId: getLikedProducts
+      tags:
+        - Likes
+      responses:
+        '200':
+          description: List of liked products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductWithLike'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /products/{id}/like/status:
+    get:
+      summary: Check if product is liked
+      description: Check whether a specific product has been liked
+      operationId: getLikeStatus
+      tags:
+        - Likes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Product ID
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Like status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LikeStatus'
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique product identifier
+          example: 1
+        name:
+          type: string
+          description: Product name
+          example: "Wireless Headphones"
+        description:
+          type: string
+          description: Product description
+          example: "High-quality wireless headphones with noise cancellation"
+        price:
+          type: number
+          format: float
+          description: Product price
+          example: 99.99
+        category:
+          type: string
+          description: Product category
+          enum: [electronics, clothing, books, home]
+          example: "electronics"
+        image_url:
+          type: string
+          format: uri
+          description: Product image URL
+          example: "https://example.com/images/headphones.jpg"
+      required:
+        - id
+        - name
+        - description
+        - price
+        - category
+
+    Like:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique like identifier
+          example: 1
+        product_id:
+          type: integer
+          description: Product ID that was liked
+          example: 1
+        liked_at:
+          type: string
+          format: date-time
+          description: Timestamp when like was created
+          example: "2026-01-06T10:30:00Z"
+      required:
+        - id
+        - product_id
+        - liked_at
+
+    ProductWithLike:
+      allOf:
+        - $ref: '#/components/schemas/Product'
+        - type: object
+          properties:
+            liked_at:
+              type: string
+              format: date-time
+              description: Timestamp when product was liked
+              example: "2026-01-06T10:30:00Z"
+
+    LikeStatus:
+      type: object
+      properties:
+        liked:
+          type: boolean
+          description: Whether the product is liked
+          example: true
+        liked_at:
+          type: string
+          format: date-time
+          description: Timestamp when like was created (null if not liked)
+          example: "2026-01-06T10:30:00Z"
+      required:
+        - liked
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: "Product not found"
+        message:
+          type: string
+          description: Detailed error message
+          example: "Product with ID 999 does not exist"
+      required:
+        - error
+
+  securitySchemes:
+    # Future: Add authentication when user system is implemented
+    # bearerAuth:
+    #   type: http
+    #   scheme: bearer
+    #   bearerFormat: JWT
+
+tags:
+  - name: Likes
+    description: Product like operations
